@@ -1,0 +1,1128 @@
+﻿import React, { useState, useEffect, useRef } from 'react';
+
+
+// --- GLOBAL API KEY ---
+const apiKey = ""
+
+
+// --- CURATED QUIZZES DATA ---
+const PRESET_CATEGORIES = [
+ {
+   id: 'study',
+   name: 'Academic Study',
+   icon: '📚',
+   color: 'from-blue-500 to-indigo-600',
+   description: 'Master your school subjects! Test your skills in Mathematics, Science, and English grammar.',
+   questions: [
+     {
+       question: "What is the square root of 144?",
+       options: ["10", "11", "12", "14"],
+       correct: 2,
+       explanation: "Since 12 multiplied by 12 equals 144, the square root of 144 is 12."
+     },
+     {
+       question: "Which of these is a noun in the sentence: 'The fast horse jumps high.'?",
+       options: ["fast", "horse", "jumps", "high"],
+       correct: 1,
+       explanation: "A noun is a person, place, thing, or animal. In this sentence, 'horse' is the animal/noun."
+     },
+     {
+       question: "What state of matter has a definite volume but takes the shape of its container?",
+       options: ["Solid", "Liquid", "Gas", "Plasma"],
+       correct: 1,
+       explanation: "Liquids have a stable volume but flow to fit the shape of whatever container you pour them into."
+     },
+     {
+       question: "If a triangle has angles measuring 60° and 50°, what is the measure of the third angle?",
+       options: ["70°", "80°", "90°", "100°"],
+       correct: 0,
+       explanation: "The angles of any triangle always add up to 180°. 180 - (60 + 50) = 70°."
+     },
+     {
+       question: "Which punctuation mark is used to show sudden excitement or strong feelings?",
+       options: ["Question Mark (?)", "Comma (,)", "Exclamation Point (!)", "Semicolon (;)"],
+       correct: 2,
+       explanation: "An exclamation point (!) is placed at the end of a sentence to show high energy, excitement, or strong emotion."
+     }
+   ]
+ },
+ {
+   id: 'sports',
+   name: 'Sports Arena',
+   icon: '⚽',
+   color: 'from-emerald-500 to-teal-600',
+   description: 'Sprint into action with trivia about Football, Cricket, Hockey, and global athletics!',
+   questions: [
+     {
+       question: "How many players from one team are on the field during a standard football (soccer) match?",
+       options: ["9", "10", "11", "12"],
+       correct: 2,
+       explanation: "A standard football match is played with two teams of 11 players each (including one goalkeeper)."
+     },
+     {
+       question: "What is the term used in cricket when a bowler dismisses three batsmen with three consecutive deliveries?",
+       options: ["Hat-trick", "Century", "Maiden Over", "Full Toss"],
+       correct: 0,
+       explanation: "A 'Hat-trick' occurs when a bowler gets three wickets in a row across three consecutive balls."
+     },
+     {
+       question: "What is the flat, circular object that players pass and shoot in a game of ice hockey?",
+       options: ["Ball", "Shuttlecock", "Puck", "Ring"],
+       correct: 2,
+       explanation: "Ice hockey is played with a hard vulcanized rubber disc called a puck."
+     },
+     {
+       question: "How often is the FIFA Men's World Cup tournament held?",
+       options: ["Every 2 years", "Every 3 years", "Every 4 years", "Every 5 years"],
+       correct: 2,
+       explanation: "The soccer World Cup has been held every 4 years since its inaugural tournament in 1930, except during WWII."
+     },
+     {
+       question: "In field hockey, players are not allowed to play the ball with which part of their stick?",
+       options: ["The flat side", "The curved side/back", "The tip", "The handle"],
+       correct: 1,
+       explanation: "Field hockey rules dictate that you must only use the flat side of the stick to hit, push, or control the ball."
+     }
+   ]
+ },
+ {
+   id: 'gk',
+   name: 'General Knowledge',
+   icon: '🌍',
+   color: 'from-purple-500 to-pink-600',
+   description: 'Explore the universe, solar system discoveries, and ancient historical stories of the Prophets.',
+   questions: [
+     {
+       question: "Which is the largest planet in our solar system?",
+       options: ["Earth", "Saturn", "Jupiter", "Neptune"],
+       correct: 2,
+       explanation: "Jupiter is a giant gas planet that is more than twice as massive as all the other planets in our solar system combined."
+     },
+     {
+       question: "According to historical and scripture stories, which Prophet built a giant Ark to save his family and pairs of every animal from a massive flood?",
+       options: ["Prophet Abraham (Ibrahim)", "Prophet Noah (Nuh)", "Prophet Moses (Musa)", "Prophet Joseph (Yusuf)"],
+       correct: 1,
+       explanation: "Prophet Noah (Nuh) was commanded to build the Ark to rescue believers and animal species from the great deluge."
+     },
+     {
+       question: "What is the name of our home galaxy, which contains billions of stars including our Sun?",
+       options: ["Andromeda Galaxy", "Milky Way Galaxy", "Whirlpool Galaxy", "Sombrero Galaxy"],
+       correct: 1,
+       explanation: "We live in the Milky Way Galaxy, a large spiral galaxy named after its milky appearance across the night sky."
+     },
+     {
+       question: "Which Prophet was given the miracle of parting the Red Sea to safely guide his people away from danger?",
+       options: ["Prophet Moses (Musa)", "Prophet Noah (Nuh)", "Prophet Jesus (Isa)", "Prophet Jonah (Yunus)"],
+       correct: 0,
+       explanation: "Prophet Moses (Musa) was granted the miracle to strike the sea with his staff, splitting the water to create a dry path."
+     },
+     {
+       question: "How many continents are there on planet Earth?",
+       options: ["5", "6", "7", "8"],
+       correct: 2,
+       explanation: "Earth is divided into 7 main continents: Africa, Antarctica, Asia, Europe, North America, Oceania, and South America."
+     }
+   ]
+ },
+ {
+   id: 'history',
+   name: 'World History',
+   icon: '⏳',
+   color: 'from-amber-500 to-amber-700',
+   description: 'Journey through the ancient civilizations, major world events, and historic discoveries.',
+   questions: [
+     {
+       question: "Who was the first Emperor of the Roman Empire?",
+       options: ["Julius Caesar", "Augustus", "Nero", "Marcus Aurelius"],
+       correct: 1,
+       explanation: "Augustus (born Octavian) became the first official Emperor of Rome in 27 BC after the fall of the Roman Republic."
+     },
+     {
+       question: "In which year did the Titanic sink?",
+       options: ["1912", "1905", "1920", "1898"],
+       correct: 0,
+       explanation: "The RMS Titanic sank in the early morning hours of April 15, 1912, in the North Atlantic Ocean after colliding with an iceberg."
+     },
+     {
+       question: "Which civilization built the ancient mountain city of Machu Picchu?",
+       options: ["Aztecs", "Mayans", "Incas", "Egyptians"],
+       correct: 2,
+       explanation: "Machu Picchu is a beautiful 15th-century Inca citadel located high up in the mountains of Peru."
+     }
+   ]
+ }
+];
+
+
+export default function App() {
+ // Screen views: 'home' | 'quiz' | 'summary' | 'creator' | 'settings'
+ const [screen, setScreen] = useState('home');
+ const [categories, setCategories] = useState(PRESET_CATEGORIES);
+ const [selectedCategory, setSelectedCategory] = useState(null);
+  // Game states
+ const [currentQuestionIndex, setCurrentQuestionIndex] = useState(0);
+ const [score, setScore] = useState(0);
+ const [streak, setStreak] = useState(0);
+ const [maxStreak, setMaxStreak] = useState(0);
+ const [userAnswers, setUserAnswers] = useState([]); // tracks: { questionIdx, selectedOptionIdx, isCorrect, timeSpent }
+ const [selectedOption, setSelectedOption] = useState(null);
+ const [isAnswered, setIsAnswered] = useState(false);
+  // Time limit logic (Fixed strictly at 15 seconds)
+ const FIXED_TIME_LIMIT = 15;
+ const [timeLeft, setTimeLeft] = useState(FIXED_TIME_LIMIT);
+ const [timeSpent, setTimeSpent] = useState(0);
+ const timerRef = useRef(null);
+ const trackerRef = useRef(null);
+
+
+ // Global Settings
+ const [settings, setSettings] = useState({
+   darkMode: false
+ });
+
+
+ // Custom Quiz Creator State
+ const [newQuizTitle, setNewQuizTitle] = useState('');
+ const [newQuizDesc, setNewQuizDesc] = useState('');
+ const [newQuizIcon, setNewQuizIcon] = useState('✨');
+ const [newQuizColor, setNewQuizColor] = useState('from-indigo-500 to-purple-600');
+ const [creatorQuestions, setCreatorQuestions] = useState([
+   { question: '', options: ['', '', '', ''], correct: 0, explanation: '' }
+ ]);
+ const [creatorError, setCreatorError] = useState('');
+
+
+ // Apply dark mode styling to document root
+ useEffect(() => {
+   if (settings.darkMode) {
+     document.documentElement.classList.add('dark');
+   } else {
+     document.documentElement.classList.remove('dark');
+   }
+ }, [settings.darkMode]);
+
+
+ // Timers
+ useEffect(() => {
+   if (screen === 'quiz' && !isAnswered) {
+     setTimeLeft(FIXED_TIME_LIMIT);
+     setTimeSpent(0);
+    
+     timerRef.current = setInterval(() => {
+       setTimeLeft((prev) => {
+         if (prev <= 1) {
+           clearInterval(timerRef.current);
+           handleTimeOut();
+           return 0;
+         }
+         return prev - 1;
+       });
+     }, 1000);
+
+
+     trackerRef.current = setInterval(() => {
+       setTimeSpent(prev => prev + 1);
+     }, 1000);
+   }
+
+
+   return () => {
+     clearInterval(timerRef.current);
+     clearInterval(trackerRef.current);
+   };
+ }, [screen, currentQuestionIndex, isAnswered]);
+
+
+ // Handle timeout condition
+ const handleTimeOut = () => {
+   setSelectedOption(null);
+   setIsAnswered(true);
+   setStreak(0);
+  
+   const currentQuestion = selectedCategory.questions[currentQuestionIndex];
+   setUserAnswers([
+     ...userAnswers,
+     {
+       questionIdx: currentQuestionIndex,
+       selectedOptionIdx: null,
+       isCorrect: false,
+       timeSpent: FIXED_TIME_LIMIT
+     }
+   ]);
+ };
+
+
+ // Start a quiz
+ const startQuiz = (category) => {
+   setSelectedCategory(category);
+   setCurrentQuestionIndex(0);
+   setScore(0);
+   setStreak(0);
+   setMaxStreak(0);
+   setUserAnswers([]);
+   setSelectedOption(null);
+   setIsAnswered(false);
+   setTimeLeft(FIXED_TIME_LIMIT);
+   setScreen('quiz');
+ };
+
+
+ // Option selection
+ const handleOptionClick = (optionIndex) => {
+   if (isAnswered) return;
+  
+   setSelectedOption(optionIndex);
+   setIsAnswered(true);
+   clearInterval(timerRef.current);
+   clearInterval(trackerRef.current);
+
+
+   const question = selectedCategory.questions[currentQuestionIndex];
+   const isCorrect = optionIndex === question.correct;
+
+
+   let pointsEarned = 0;
+   let newStreak = 0;
+   if (isCorrect) {
+     newStreak = streak + 1;
+     setStreak(newStreak);
+     if (newStreak > maxStreak) setMaxStreak(newStreak);
+    
+     // Points scale: base 100 + streak bonus (up to 50pts) + speed bonus (up to 50pts)
+     const speedBonus = Math.max(0, Math.floor((timeLeft / FIXED_TIME_LIMIT) * 50));
+     const streakBonus = Math.min(50, (newStreak - 1) * 10);
+     pointsEarned = 100 + speedBonus + streakBonus;
+     setScore(prev => prev + pointsEarned);
+   } else {
+     setStreak(0);
+   }
+
+
+   setUserAnswers([
+     ...userAnswers,
+     {
+       questionIdx: currentQuestionIndex,
+       selectedOptionIdx: optionIndex,
+       isCorrect,
+       timeSpent: timeSpent,
+       pointsEarned
+     }
+   ]);
+ };
+
+
+ // Advance to next question or end
+ const nextQuestion = () => {
+   if (currentQuestionIndex + 1 < selectedCategory.questions.length) {
+     setCurrentQuestionIndex(prev => prev + 1);
+     setSelectedOption(null);
+     setIsAnswered(false);
+   } else {
+     setScreen('summary');
+   }
+ };
+
+
+ // Add more questions in the custom quiz creator
+ const addCreatorQuestion = () => {
+   setCreatorQuestions([
+     ...creatorQuestions,
+     { question: '', options: ['', '', '', ''], correct: 0, explanation: '' }
+   ]);
+ };
+
+
+ // Remove question from creator
+ const removeCreatorQuestion = (idx) => {
+   if (creatorQuestions.length === 1) return;
+   setCreatorQuestions(creatorQuestions.filter((_, i) => i !== idx));
+ };
+
+
+ // Update creator question fields
+ const handleCreatorChange = (qIndex, field, value, optIndex = null) => {
+   const updated = [...creatorQuestions];
+   if (optIndex !== null) {
+     updated[qIndex].options[optIndex] = value;
+   } else {
+     updated[qIndex][field] = value;
+   }
+   setCreatorQuestions(updated);
+ };
+
+
+ // Validate and submit custom quiz
+ const handleCreateQuiz = (e) => {
+   e.preventDefault();
+   setCreatorError('');
+
+
+   if (!newQuizTitle.trim()) {
+     setCreatorError('Quiz title is required.');
+     return;
+   }
+
+
+   // Check all questions
+   for (let i = 0; i < creatorQuestions.length; i++) {
+     const q = creatorQuestions[i];
+     if (!q.question.trim()) {
+       setCreatorError(`Question ${i + 1} cannot be empty.`);
+       return;
+     }
+     for (let j = 0; j < q.options.length; j++) {
+       if (!q.options[j].trim()) {
+         setCreatorError(`Option ${j + 1} in Question ${i + 1} is empty.`);
+         return;
+       }
+     }
+   }
+
+
+   const newCategory = {
+     id: `custom-${Date.now()}`,
+     name: newQuizTitle,
+     icon: newQuizIcon,
+     color: newQuizColor,
+     description: newQuizDesc || 'A custom-tailored knowledge quiz created by you.',
+     questions: creatorQuestions
+   };
+
+
+   setCategories([newCategory, ...categories]);
+   setNewQuizTitle('');
+   setNewQuizDesc('');
+   setCreatorQuestions([{ question: '', options: ['', '', '', ''], correct: 0, explanation: '' }]);
+   setScreen('home');
+ };
+
+
+ // Calculate stats
+ const totalQuestions = selectedCategory?.questions.length || 0;
+ const correctCount = userAnswers.filter(a => a.isCorrect).length;
+ const accuracy = totalQuestions > 0 ? Math.round((correctCount / totalQuestions) * 100) : 0;
+  // Decide badge/rank
+ const getBadge = () => {
+   if (accuracy === 100) return { title: '👑 Grandmaster', color: 'text-amber-500 bg-amber-50 dark:bg-amber-950/30 border-amber-200' };
+   if (accuracy >= 80) return { title: '🧠 Scholar', color: 'text-purple-500 bg-purple-50 dark:bg-purple-950/30 border-purple-200' };
+   if (accuracy >= 50) return { title: '💡 Apprentice', color: 'text-emerald-500 bg-emerald-50 dark:bg-emerald-950/30 border-emerald-200' };
+   return { title: '🌱 Novice Explorer', color: 'text-slate-500 bg-slate-50 dark:bg-slate-900/30 border-slate-200' };
+ };
+
+
+ return (
+   <div className={`min-h-screen font-sans ${settings.darkMode ? 'dark bg-slate-950 text-slate-100' : 'bg-slate-50 text-slate-800'} transition-colors duration-200 pb-12`}>
+    
+     {/* --- HEADER --- */}
+     <header className="sticky top-0 z-10 backdrop-blur-md bg-white/70 dark:bg-slate-950/70 border-b border-slate-200 dark:border-slate-800 transition-colors duration-200">
+       <div className="max-w-6xl mx-auto px-4 h-16 flex items-center justify-between">
+         <div className="flex items-center space-x-3 cursor-pointer" onClick={() => setScreen('home')}>
+           <div className="bg-indigo-600 text-white p-2 rounded-xl shadow-md shadow-indigo-200 dark:shadow-none">
+             <svg className="w-6 h-6" fill="none" stroke="currentColor" strokeWidth="2" viewBox="0 0 24 24">
+               <path strokeLinecap="round" strokeLinejoin="round" d="M9.663 17h4.673M12 3v1m6.364 1.636l-.707.707M21 12h-1M4 12H3m3.343-5.657l-.707-.707m2.828 9.9a5 5 0 117.072 0l-.548.547A3.374 3.374 0 0014 18.469V19a2 2 0 11-4 0v-.531c0-.895-.356-1.754-.988-2.386l-.548-.547z" />
+             </svg>
+           </div>
+           <span className="font-extrabold text-xl bg-clip-text text-transparent bg-gradient-to-r from-indigo-600 to-purple-600 dark:from-indigo-400 dark:to-purple-400">
+             BrainQuest
+           </span>
+         </div>
+
+
+         <div className="flex items-center space-x-3">
+           <button
+             onClick={() => setScreen('settings')}
+             className="p-2.5 rounded-xl hover:bg-slate-100 dark:hover:bg-slate-900 border border-slate-200 dark:border-slate-800 transition-colors"
+             title="Settings"
+           >
+             <svg className="w-5 h-5" fill="none" stroke="currentColor" strokeWidth="2" viewBox="0 0 24 24">
+               <path strokeLinecap="round" strokeLinejoin="round" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z" />
+               <path strokeLinecap="round" strokeLinejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
+             </svg>
+           </button>
+           <button
+             onClick={() => setScreen('creator')}
+             className="px-4 py-2.5 bg-indigo-600 hover:bg-indigo-700 text-white rounded-xl font-semibold shadow-md shadow-indigo-200 dark:shadow-none transition-all flex items-center space-x-1.5 text-sm"
+           >
+             <svg className="w-4 h-4" fill="none" stroke="currentColor" strokeWidth="2.5" viewBox="0 0 24 24">
+               <path strokeLinecap="round" strokeLinejoin="round" d="M12 4.5v15m7.5-7.5h-15" />
+             </svg>
+             <span>Create Quiz</span>
+           </button>
+         </div>
+       </div>
+     </header>
+
+
+     {/* --- MAIN LAYOUT CONTAINER --- */}
+     <main className="max-w-4xl mx-auto px-4 mt-8">
+
+
+       {/* ================= HOME SCREEN ================= */}
+       {screen === 'home' && (
+         <div className="space-y-8 animate-fadeIn">
+          
+           <div className="text-center space-y-2 pt-4">
+             <h1 className="text-3xl md:text-4xl font-extrabold tracking-tight">
+               Welcome to{' '}
+               <span className="bg-clip-text text-transparent bg-gradient-to-r from-indigo-600 to-purple-600 dark:from-indigo-400 dark:to-purple-400">
+                 BrainQuest Trivia
+               </span>
+             </h1>
+             <p className="text-slate-500 dark:text-slate-400 max-w-lg mx-auto text-base">
+               Challenge your mind, test your speed, and earn high scores! Pick any ready-made category below to start.
+             </p>
+           </div>
+
+
+           <div className="grid md:grid-cols-2 gap-6">
+             {categories.map((cat) => (
+               <div
+                 key={cat.id}
+                 className="group bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-3xl p-6 shadow-sm hover:shadow-xl transition-all hover:-translate-y-1 relative flex flex-col justify-between overflow-hidden"
+               >
+                 {/* Category color top border bar */}
+                 <div className={`absolute top-0 left-0 right-0 h-2 bg-gradient-to-r ${cat.color}`} />
+                
+                 <div>
+                   <div className="flex items-center justify-between mt-2 mb-4">
+                     <span className="text-4xl">{cat.icon}</span>
+                     <span className="text-xs font-bold text-indigo-600 dark:text-indigo-400 bg-indigo-50 dark:bg-slate-800 px-3 py-1.5 rounded-full">
+                       {cat.questions.length} Questions
+                     </span>
+                   </div>
+                   <h2 className="text-xl font-bold mb-2 group-hover:text-indigo-600 dark:group-hover:text-indigo-400 transition-colors">
+                     {cat.name}
+                   </h2>
+                   <p className="text-sm text-slate-500 dark:text-slate-400 mb-6 line-clamp-2">
+                     {cat.description}
+                   </p>
+                 </div>
+
+
+                 <div className="flex items-center justify-between pt-4 border-t border-slate-100 dark:border-slate-800">
+                   <button
+                     onClick={() => startQuiz(cat)}
+                     className="w-full py-3 bg-slate-100 dark:bg-slate-800 hover:bg-indigo-600 hover:text-white dark:hover:bg-indigo-600 rounded-2xl font-bold transition-all text-sm flex items-center justify-center space-x-2"
+                   >
+                     <span>Start Quest</span>
+                     <svg className="w-4 h-4" fill="none" stroke="currentColor" strokeWidth="2.5" viewBox="0 0 24 24">
+                       <path strokeLinecap="round" strokeLinejoin="round" d="M13.5 4.5L21 12m0 0l-7.5 7.5M21 12H3" />
+                     </svg>
+                   </button>
+                 </div>
+               </div>
+             ))}
+           </div>
+         </div>
+       )}
+
+
+       {/* ================= QUIZ SCREEN ================= */}
+       {screen === 'quiz' && selectedCategory && (
+         <div className="max-w-2xl mx-auto space-y-6 animate-slideUp">
+          
+           {/* HUD / PROGRESS BAR */}
+           <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-5 rounded-3xl shadow-sm space-y-4">
+             <div className="flex items-center justify-between text-sm font-semibold">
+               <span className="text-slate-400 dark:text-slate-500">
+                 Category: <span className="text-slate-700 dark:text-slate-300">{selectedCategory.name}</span>
+               </span>
+               <span className="text-indigo-600 dark:text-indigo-400">
+                 Question {currentQuestionIndex + 1} of {selectedCategory.questions.length}
+               </span>
+             </div>
+
+
+             {/* Progress Line */}
+             <div className="w-full bg-slate-100 dark:bg-slate-800 h-2 rounded-full overflow-hidden">
+               <div
+                 className="bg-indigo-600 h-2 rounded-full transition-all duration-300"
+                 style={{ width: `${((currentQuestionIndex + 1) / selectedCategory.questions.length) * 100}%` }}
+               />
+             </div>
+
+
+             {/* Stats Indicators: Timer, Score, Streak */}
+             <div className="grid grid-cols-3 gap-4 pt-1">
+               {/* Timer */}
+               <div className="bg-slate-50 dark:bg-slate-950 px-4 py-2 rounded-2xl flex flex-col items-center justify-center border border-slate-100 dark:border-slate-900">
+                 <span className="text-xs text-slate-400 font-bold uppercase tracking-wider">Time</span>
+                 <div className="flex items-center space-x-1.5 mt-0.5">
+                   <svg className={`w-4 h-4 ${timeLeft <= 5 ? 'text-rose-500 animate-pulse' : 'text-indigo-500'}`} fill="none" stroke="currentColor" strokeWidth="2" viewBox="0 0 24 24">
+                     <path strokeLinecap="round" strokeLinejoin="round" d="M12 6v6h4.5m4.5 0a9 9 0 11-18 0 9 9 0 0118 0z" />
+                   </svg>
+                   <span className={`font-black text-lg ${timeLeft <= 5 ? 'text-rose-500' : 'text-slate-700 dark:text-slate-300'}`}>
+                     {timeLeft}s
+                   </span>
+                 </div>
+               </div>
+
+
+               {/* Score */}
+               <div className="bg-slate-50 dark:bg-slate-950 px-4 py-2 rounded-2xl flex flex-col items-center justify-center border border-slate-100 dark:border-slate-900">
+                 <span className="text-xs text-slate-400 font-bold uppercase tracking-wider">Score</span>
+                 <span className="font-black text-lg text-slate-700 dark:text-slate-300 mt-0.5">{score}</span>
+               </div>
+
+
+               {/* Streak */}
+               <div className="bg-slate-50 dark:bg-slate-950 px-4 py-2 rounded-2xl flex flex-col items-center justify-center border border-slate-100 dark:border-slate-900">
+                 <span className="text-xs text-slate-400 font-bold uppercase tracking-wider">Streak</span>
+                 <div className="flex items-center space-x-1 mt-0.5">
+                   <span className="text-base">🔥</span>
+                   <span className="font-black text-lg text-orange-500">{streak}</span>
+                 </div>
+               </div>
+             </div>
+           </div>
+
+
+           {/* QUESTION CARD */}
+           <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-8 rounded-3xl shadow-sm space-y-6">
+             <h3 className="text-xl md:text-2xl font-extrabold leading-snug">
+               {selectedCategory.questions[currentQuestionIndex].question}
+             </h3>
+
+
+             {/* Options List */}
+             <div className="space-y-3.5">
+               {selectedCategory.questions[currentQuestionIndex].options.map((option, index) => {
+                 const isCorrectAnswer = index === selectedCategory.questions[currentQuestionIndex].correct;
+                 const isSelected = selectedOption === index;
+                
+                 let optionStyles = "bg-slate-50 dark:bg-slate-950 hover:bg-slate-100 dark:hover:bg-slate-900 border-slate-200 dark:border-slate-800 text-slate-700 dark:text-slate-300";
+
+
+                 if (isAnswered) {
+                   if (isCorrectAnswer) {
+                     optionStyles = "bg-emerald-50 dark:bg-emerald-950/40 border-emerald-500 text-emerald-700 dark:text-emerald-300 font-semibold";
+                   } else if (isSelected) {
+                     optionStyles = "bg-rose-50 dark:bg-rose-950/40 border-rose-500 text-rose-700 dark:text-rose-300 font-semibold";
+                   } else {
+                     optionStyles = "opacity-50 border-slate-200 dark:border-slate-800";
+                   }
+                 }
+
+
+                 return (
+                   <button
+                     key={index}
+                     onClick={() => handleOptionClick(index)}
+                     disabled={isAnswered}
+                     className={`w-full p-4.5 text-left border rounded-2xl transition-all duration-200 flex items-center justify-between ${optionStyles}`}
+                   >
+                     <div className="flex items-center space-x-3.5">
+                       <span className={`w-8 h-8 rounded-xl flex items-center justify-center text-sm font-bold border transition-colors ${
+                         isAnswered && isCorrectAnswer
+                           ? 'bg-emerald-500 border-emerald-500 text-white'
+                           : isAnswered && isSelected && !isCorrectAnswer
+                             ? 'bg-rose-500 border-rose-500 text-white'
+                             : 'bg-white dark:bg-slate-900 border-slate-300 dark:border-slate-700'
+                       }`}>
+                         {String.fromCharCode(65 + index)}
+                       </span>
+                       <span className="text-base leading-relaxed">{option}</span>
+                     </div>
+
+
+                     {/* Status Icon Indicator */}
+                     {isAnswered && (
+                       <div>
+                         {isCorrectAnswer && (
+                           <span className="text-emerald-500 text-xl font-bold">✓</span>
+                         )}
+                         {isSelected && !isCorrectAnswer && (
+                           <span className="text-rose-500 text-xl font-bold">✗</span>
+                         )}
+                       </div>
+                     )}
+                   </button>
+                 );
+               })}
+             </div>
+
+
+             {/* Post-Answer Explanation Box */}
+             {isAnswered && (
+               <div className="bg-indigo-50/50 dark:bg-indigo-950/20 border border-indigo-100 dark:border-indigo-900/50 p-5 rounded-2xl animate-fadeIn space-y-2">
+                 <div className="flex items-center space-x-2 text-indigo-600 dark:text-indigo-400 font-bold text-sm">
+                   <span className="text-base">💡</span>
+                   <span>Explanation</span>
+                 </div>
+                 <p className="text-sm text-slate-600 dark:text-slate-300 leading-relaxed">
+                   {selectedCategory.questions[currentQuestionIndex].explanation || "No explanation provided."}
+                 </p>
+               </div>
+             )}
+
+
+             {/* Action Button */}
+             {isAnswered && (
+               <button
+                 onClick={nextQuestion}
+                 className="w-full py-4 bg-indigo-600 hover:bg-indigo-700 text-white rounded-2xl font-bold transition-all shadow-md shadow-indigo-100 dark:shadow-none flex items-center justify-center space-x-2 animate-bounceOnce"
+               >
+                 <span>
+                   {currentQuestionIndex + 1 === selectedCategory.questions.length ? 'Show Results' : 'Next Question'}
+                 </span>
+                 <svg className="w-5 h-5" fill="none" stroke="currentColor" strokeWidth="2.5" viewBox="0 0 24 24">
+                   <path strokeLinecap="round" strokeLinejoin="round" d="M13.5 4.5L21 12m0 0l-7.5 7.5M21 12H3" />
+                 </svg>
+               </button>
+             )}
+           </div>
+         </div>
+       )}
+
+
+       {/* ================= SUMMARY SCREEN ================= */}
+       {screen === 'summary' && selectedCategory && (
+         <div className="max-w-3xl mx-auto space-y-8 animate-slideUp">
+          
+           {/* HERO SCORE SUMMARY */}
+           <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-3xl p-8 shadow-sm text-center relative overflow-hidden">
+             <div className="absolute top-0 left-0 right-0 h-2 bg-gradient-to-r from-indigo-500 via-purple-500 to-pink-500" />
+            
+             <div className="space-y-4">
+               <div className="mx-auto w-24 h-24 rounded-full bg-indigo-50 dark:bg-indigo-950/40 border-4 border-indigo-200 dark:border-indigo-900/50 flex items-center justify-center text-4xl shadow-inner">
+                 🎉
+               </div>
+               <div>
+                 <h2 className="text-3xl font-extrabold mb-1">Quest Completed!</h2>
+                 <p className="text-slate-500 dark:text-slate-400 text-sm">You did an amazing job testing your limits.</p>
+               </div>
+
+
+               {/* Accuracy & Badging Row */}
+               <div className="flex flex-col sm:flex-row items-center justify-center gap-4 py-4">
+                 <div className="px-6 py-3 bg-slate-50 dark:bg-slate-950 rounded-2xl border border-slate-100 dark:border-slate-900">
+                   <div className="text-xs text-slate-400 font-bold uppercase tracking-wider">Score</div>
+                   <div className="text-3xl font-black text-indigo-600 dark:text-indigo-400 mt-1">{score} pts</div>
+                 </div>
+
+
+                 <div className="px-6 py-3 bg-slate-50 dark:bg-slate-950 rounded-2xl border border-slate-100 dark:border-slate-900">
+                   <div className="text-xs text-slate-400 font-bold uppercase tracking-wider">Accuracy</div>
+                   <div className="text-3xl font-black text-emerald-500 mt-1">{accuracy}%</div>
+                 </div>
+
+
+                 <div className={`px-6 py-3 rounded-2xl border ${getBadge().color}`}>
+                   <div className="text-xs opacity-75 font-bold uppercase tracking-wider">Performance</div>
+                   <div className="text-xl font-black mt-1.5">{getBadge().title}</div>
+                 </div>
+               </div>
+
+
+               {/* Additional Stats Grid */}
+               <div className="grid grid-cols-2 sm:grid-cols-4 gap-4 pt-2">
+                 <div className="bg-slate-50/50 dark:bg-slate-950/50 p-4 rounded-2xl border border-slate-100 dark:border-slate-900">
+                   <div className="text-sm text-slate-400">Answered</div>
+                   <div className="text-xl font-bold mt-1 text-slate-700 dark:text-slate-300">
+                     {correctCount} / {totalQuestions}
+                   </div>
+                 </div>
+                 <div className="bg-slate-50/50 dark:bg-slate-950/50 p-4 rounded-2xl border border-slate-100 dark:border-slate-900">
+                   <div className="text-sm text-slate-400">Max Streak</div>
+                   <div className="text-xl font-bold mt-1 text-orange-500">
+                     🔥 {maxStreak}
+                   </div>
+                 </div>
+                 <div className="bg-slate-50/50 dark:bg-slate-950/50 p-4 rounded-2xl border border-slate-100 dark:border-slate-900">
+                   <div className="text-sm text-slate-400">Time Spent</div>
+                   <div className="text-xl font-bold mt-1 text-slate-700 dark:text-slate-300">
+                     ⏱️ {userAnswers.reduce((acc, curr) => acc + curr.timeSpent, 0)}s
+                   </div>
+                 </div>
+                 <div className="bg-slate-50/50 dark:bg-slate-950/50 p-4 rounded-2xl border border-slate-100 dark:border-slate-900">
+                   <div className="text-sm text-slate-400">Bonus Multiplier</div>
+                   <div className="text-xl font-bold mt-1 text-indigo-500">
+                     {accuracy >= 80 ? 'x1.5 XP' : 'x1.0 XP'}
+                   </div>
+                 </div>
+               </div>
+
+
+               {/* Button actions */}
+               <div className="flex flex-col sm:flex-row items-center justify-center gap-4 pt-4">
+                 <button
+                   onClick={() => startQuiz(selectedCategory)}
+                   className="w-full sm:w-auto px-8 py-4 bg-indigo-600 hover:bg-indigo-700 text-white font-bold rounded-2xl shadow-lg shadow-indigo-200 dark:shadow-none transition-all flex items-center justify-center space-x-2"
+                 >
+                   <svg className="w-5 h-5" fill="none" stroke="currentColor" strokeWidth="2.5" viewBox="0 0 24 24">
+                     <path strokeLinecap="round" strokeLinejoin="round" d="M16.023 9.348h4.992v-.001M2.985 19.644v-4.992m0 0h4.992m-4.993 0l3.181 3.183a8.25 8.25 0 0013.803-3.7M4.031 9.865a8.25 8.25 0 0113.803-3.7l3.181 3.182m0-4.991v4.99" />
+                   </svg>
+                   <span>Play Again</span>
+                 </button>
+                 <button
+                   onClick={() => setScreen('home')}
+                   className="w-full sm:w-auto px-8 py-4 bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 font-bold rounded-2xl transition-all flex items-center justify-center space-x-2"
+                 >
+                   <svg className="w-5 h-5" fill="none" stroke="currentColor" strokeWidth="2" viewBox="0 0 24 24">
+                     <path strokeLinecap="round" strokeLinejoin="round" d="M2.25 12l8.954-8.955c.44-.439 1.152-.439 1.591 0L21.75 12M4.5 9.75v10.125c0 .621.504 1.125 1.125 1.125H9.75v-4.875c0-.621.504-1.125 1.125-1.125h2.25c.621 0 1.125.504 1.125 1.125V21h4.125c.621 0 1.125-.504 1.125-1.125V9.75M8.25 21h8.25" />
+                   </svg>
+                   <span>Home Screen</span>
+                 </button>
+               </div>
+             </div>
+           </div>
+
+
+           {/* EXPANDED REVIEW SECTION */}
+           <div className="space-y-4">
+             <h3 className="text-xl font-extrabold flex items-center space-x-2">
+               <span>📊</span>
+               <span>Review Answers</span>
+             </h3>
+
+
+             <div className="space-y-4">
+               {selectedCategory.questions.map((q, idx) => {
+                 const answer = userAnswers[idx];
+                 const userChoice = answer ? answer.selectedOptionIdx : null;
+                 const isCorrect = answer ? answer.isCorrect : false;
+
+
+                 return (
+                   <div
+                     key={idx}
+                     className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-3xl p-6 shadow-sm space-y-4"
+                   >
+                     <div className="flex items-start justify-between">
+                       <h4 className="font-bold text-lg leading-snug flex-1">
+                         <span className="text-slate-400 dark:text-slate-500 mr-2">{idx + 1}.</span>
+                         {q.question}
+                       </h4>
+                       <div className="ml-4">
+                         {isCorrect ? (
+                           <span className="px-3 py-1 bg-emerald-50 dark:bg-emerald-950/30 text-emerald-600 dark:text-emerald-400 rounded-full font-bold text-xs border border-emerald-200 dark:border-emerald-900/40">
+                             Correct (+{answer?.pointsEarned || 100} pts)
+                           </span>
+                         ) : (
+                           <span className="px-3 py-1 bg-rose-50 dark:bg-rose-950/30 text-rose-600 dark:text-rose-400 rounded-full font-bold text-xs border border-rose-200 dark:border-rose-900/40">
+                             Incorrect
+                           </span>
+                         )}
+                       </div>
+                     </div>
+
+
+                     {/* Options breakdown */}
+                     <div className="grid md:grid-cols-2 gap-3.5">
+                       {q.options.map((opt, optIdx) => {
+                         const isCorrectOpt = optIdx === q.correct;
+                         const isUserSelected = optIdx === userChoice;
+
+
+                         let borderStyle = "border-slate-200 dark:border-slate-800 bg-slate-50/50 dark:bg-slate-950/50";
+                         let textStyle = "text-slate-600 dark:text-slate-400";
+                         let badge = null;
+
+
+                         if (isCorrectOpt) {
+                           borderStyle = "border-emerald-500 bg-emerald-50/40 dark:bg-emerald-950/20";
+                           textStyle = "text-emerald-700 dark:text-emerald-300 font-semibold";
+                           badge = <span className="text-xs text-emerald-600 font-bold bg-emerald-100 px-2 py-0.5 rounded ml-2">Correct</span>;
+                         } else if (isUserSelected && !isCorrectOpt) {
+                           borderStyle = "border-rose-500 bg-rose-50/40 dark:bg-rose-950/20";
+                           textStyle = "text-rose-700 dark:text-rose-300 font-semibold";
+                           badge = <span className="text-xs text-rose-600 font-bold bg-rose-100 px-2 py-0.5 rounded ml-2">Your Answer</span>;
+                         }
+
+
+                         return (
+                           <div key={optIdx} className={`p-3 border rounded-xl flex items-center justify-between ${borderStyle}`}>
+                             <span className={`text-sm ${textStyle}`}>
+                               {String.fromCharCode(65 + optIdx)}. {opt}
+                             </span>
+                             {badge}
+                           </div>
+                         );
+                       })}
+                     </div>
+
+
+                     {/* Explanation box on review */}
+                     {q.explanation && (
+                       <div className="bg-slate-50 dark:bg-slate-950 p-4 rounded-xl text-xs text-slate-500 dark:text-slate-400 border border-slate-100 dark:border-slate-900 leading-relaxed">
+                         <span className="font-bold text-slate-700 dark:text-slate-300">Explanation:</span> {q.explanation}
+                       </div>
+                     )}
+                   </div>
+                 );
+               })}
+             </div>
+           </div>
+         </div>
+       )}
+
+
+       {/* ================= CUSTOM CREATOR SCREEN ================= */}
+       {screen === 'creator' && (
+         <div className="max-w-3xl mx-auto space-y-6 animate-slideUp">
+           <div className="flex items-center justify-between">
+             <div>
+               <h2 className="text-2xl font-black">Design Your Quiz</h2>
+               <p className="text-sm text-slate-500 dark:text-slate-400">Add questions, specify answers, and write detailed explanations.</p>
+             </div>
+             <button
+               onClick={() => setScreen('home')}
+               className="px-4 py-2 hover:bg-slate-100 dark:hover:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl text-sm font-semibold transition-all"
+             >
+               Cancel
+             </button>
+           </div>
+
+
+           <form onSubmit={handleCreateQuiz} className="space-y-6">
+            
+             {/* QUIZ CONFIGURATION */}
+             <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-6 rounded-3xl shadow-sm space-y-4">
+               <h3 className="font-extrabold text-lg flex items-center space-x-2">
+                 <span>⚙️</span>
+                 <span>General Settings</span>
+               </h3>
+
+
+               <div className="grid md:grid-cols-2 gap-4">
+                 <div className="space-y-1.5">
+                   <label className="text-xs font-bold text-slate-500 uppercase tracking-wider">Quiz Title</label>
+                   <input
+                     type="text"
+                     required
+                     placeholder="e.g. Science Frontiers, Ancient Egypt"
+                     value={newQuizTitle}
+                     onChange={(e) => setNewQuizTitle(e.target.value)}
+                     className="w-full px-4 py-3 border border-slate-200 dark:border-slate-800 rounded-xl bg-slate-50 dark:bg-slate-950 focus:outline-none focus:ring-2 focus:ring-indigo-500 transition-all text-sm"
+                   />
+                 </div>
+
+
+                 <div className="space-y-1.5">
+                   <label className="text-xs font-bold text-slate-500 uppercase tracking-wider">Short Description</label>
+                   <input
+                     type="text"
+                     placeholder="A short tagline about the quiz"
+                     value={newQuizDesc}
+                     onChange={(e) => setNewQuizDesc(e.target.value)}
+                     className="w-full px-4 py-3 border border-slate-200 dark:border-slate-800 rounded-xl bg-slate-50 dark:bg-slate-950 focus:outline-none focus:ring-2 focus:ring-indigo-500 transition-all text-sm"
+                   />
+                 </div>
+               </div>
+
+
+               <div className="grid md:grid-cols-2 gap-4">
+                 <div className="space-y-1.5">
+                   <label className="text-xs font-bold text-slate-500 uppercase tracking-wider">Icon Emoji</label>
+                   <select
+                     value={newQuizIcon}
+                     onChange={(e) => setNewQuizIcon(e.target.value)}
+                     className="w-full px-4 py-3 border border-slate-200 dark:border-slate-800 rounded-xl bg-slate-50 dark:bg-slate-950 focus:outline-none focus:ring-2 focus:ring-indigo-500 transition-all text-sm"
+                   >
+                     <option value="✨">✨ Magic</option>
+                     <option value="🎮">🎮 Gaming</option>
+                     <option value="💡">💡 Idea / Trivia</option>
+                     <option value="💻">💻 Tech</option>
+                     <option value="🚀">🚀 Space</option>
+                     <option value="🎨">🎨 Art / Design</option>
+                     <option value="⚽">⚽ Sports</option>
+                     <option value="🍕">🍕 Food</option>
+                   </select>
+                 </div>
+
+
+                 <div className="space-y-1.5">
+                   <label className="text-xs font-bold text-slate-500 uppercase tracking-wider">Theme Color</label>
+                   <select
+                     value={newQuizColor}
+                     onChange={(e) => setNewQuizColor(e.target.value)}
+                     className="w-full px-4 py-3 border border-slate-200 dark:border-slate-800 rounded-xl bg-slate-50 dark:bg-slate-950 focus:outline-none focus:ring-2 focus:ring-indigo-500 transition-all text-sm"
+                   >
+                     <option value="from-indigo-500 to-purple-600">Indigo to Purple</option>
+                     <option value="from-emerald-500 to-teal-600">Emerald to Teal</option>
+                     <option value="from-rose-500 to-orange-600">Rose to Orange</option>
+                     <option value="from-cyan-500 to-blue-600">Cyan to Blue</option>
+                   </select>
+                 </div>
+               </div>
+             </div>
+
+
+             {/* QUESTIONS CREATION LIST */}
+             <div className="space-y-4">
+               <div className="flex items-center justify-between">
+                 <h3 className="font-extrabold text-lg flex items-center space-x-2">
+                   <span>📝</span>
+                   <span>Questions ({creatorQuestions.length})</span>
+                 </h3>
+                 <button
+                   type="button"
+                   onClick={addCreatorQuestion}
+                   className="px-3.5 py-1.5 text-xs font-bold text-indigo-600 bg-indigo-50 hover:bg-indigo-100 rounded-lg flex items-center space-x-1"
+                 >
+                   <span>+ Add Another</span>
+                 </button>
+               </div>
+
+
+               {creatorQuestions.map((q, qIndex) => (
+                 <div
+                   key={qIndex}
+                   className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-6 rounded-3xl shadow-sm space-y-4 relative"
+                 >
+                   {/* Delete Question Button */}
+                   {creatorQuestions.length > 1 && (
+                     <button
+                       type="button"
+                       onClick={() => removeCreatorQuestion(qIndex)}
+                       className="absolute top-4 right-4 text-xs font-bold text-rose-500 hover:text-rose-600 bg-rose-50 p-1.5 rounded-lg"
+                     >
+                       Remove
+                     </button>
+                   )}
+
+
+                   <div className="space-y-1.5">
+                     <label className="text-xs font-bold text-slate-500 uppercase tracking-wider">
+                       Question {qIndex + 1}
+                     </label>
+                     <input
+                       type="text"
+                       required
+                       placeholder="Write your question here..."
+                       value={q.question}
+                       onChange={(e) => handleCreatorChange(qIndex, 'question', e.target.value)}
+                       className="w-full px-4 py-3 border border-slate-200 dark:border-slate-800 rounded-xl bg-slate-50 dark:bg-slate-950 focus:outline-none focus:ring-2 focus:ring-indigo-500 transition-all text-sm font-semibold"
+                     />
+                   </div>
+
+
+                   {/* Options Mapping */}
+                   <div className="grid md:grid-cols-2 gap-3.5">
+                     {q.options.map((opt, optIdx) => (
+                       <div key={optIdx} className="space-y-1">
+                         <label className="text-xs font-bold text-slate-400">
+                           Option {String.fromCharCode(65 + optIdx)}
+                         </label>
+                         <input
+                           type="text"
+                           required
+                           placeholder={`Enter answer choice ${String.fromCharCode(65 + optIdx)}`}
+                           value={opt}
+                           onChange={(e) => handleCreatorChange(qIndex, 'options', e.target.value, optIdx)}
+                           className="w-full px-3.5 py-2.5 border border-slate-200 dark:border-slate-800 rounded-xl bg-slate-50 dark:bg-slate-950 focus:outline-none focus:ring-2 focus:ring-indigo-500 transition-all text-xs"
+                         />
+                       </div>
+                     ))}
+                   </div>
+
+
+                   <div className="grid md:grid-cols-2 gap-4 pt-2">
+                     {/* Correct Option index mapping */}
+                     <div className="space-y-1.5">
+                       <label className="text-xs font-bold text-slate-500 uppercase tracking-wider">Correct Option</label>
+                       <select
+                         value={q.correct}
+                         onChange={(e) => handleCreatorChange(qIndex, 'correct', parseInt(e.target.value))}
+                         className="w-full px-4 py-3 border border-slate-200 dark:border-slate-800 rounded-xl bg-slate-50 dark:bg-slate-950 focus:outline-none focus:ring-2 focus:ring-indigo-500 transition-all text-sm"
+                       >
+                         <option value={0}>Option A</option>
+                         <option value={1}>Option B</option>
+                         <option value={2}>Option C</option>
+                         <option value={3}>Option D</option>
+                       </select>
+                     </div>
+
+
+                     {/* Explanation */}
+                     <div className="space-y-1.5">
+                       <label className="text-xs font-bold text-slate-500 uppercase tracking-wider">Explanation (Optional)</label>
+                       <input
+                         type="text"
+                         placeholder="Why is this answer correct?"
+                         value={q.explanation}
+                         onChange={(e) => handleCreatorChange(qIndex, 'explanation', e.target.value)}
+                         className="w-full px-4 py-3 border border-slate-200 dark:border-slate-800 rounded-xl bg-slate-50 dark:bg-slate-950 focus:outline-none focus:ring-2 focus:ring-indigo-500 transition-all text-sm"
+                       />
+                     </div>
+                   </div>
+                 </div>
+               ))}
+             </div>
+
+
+             {/* Error Box */}
+             {creatorError && (
+               <div className="p-4 bg-rose-50 border border-rose-200 text-rose-700 text-sm font-semibold rounded-2xl animate-fadeIn">
+                 ⚠️ {creatorError}
+               </div>
+             )}
+
+
+             {/* Actions */}
+             <button
+               type="submit"
+               className="w-full py-4.5 bg-indigo-600 hover:bg-indigo-700 text-white rounded-2xl font-bold text-base shadow-lg shadow-indigo-100 dark:shadow-none transition-all"
+             >
+               Create and Finish Quiz
+             </button>
+           </form>
+         </div>
+       )}
+
+
+       {/* ================= SETTINGS SCREEN ================= */}
+       {screen === 'settings' && (
+         <div className="max-w-2xl mx-auto space-y-6 animate-slideUp">
+           <div className="flex items-center justify-between">
+             <div>
+               <h2 className="text-2xl font-black">Preferences & Settings</h2>
+               <p className="text-sm text-slate-500 dark:text-slate-400">Configure quiz game rules and choose themes.</p>
+             </div>
+             <button
+               onClick={() => setScreen('home')}
+               className="px-4 py-2 hover:bg-slate-100 dark:hover:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl text-sm font-semibold transition-all"
+             >
+               Back
+             </button>
+           </div>
+
+
+           <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-3xl p-6 shadow-sm space-y-6">
+            
+             {/* Theme Settings */}
+             <div className="flex items-center justify-between py-2">
+               <div className="space-y-0.5">
+                 <span className="font-bold text-base block">Dark Theme Mode</span>
+                 <span className="text-xs text-slate-400">Optimize readability in low light conditions.</span>
+               </div>
+               <button
+                 onClick={() => setSettings({ ...settings, darkMode: !settings.darkMode })}
+                 className={`w-14 h-8 flex items-center rounded-full p-1 transition-all duration-300 ${
+                   settings.darkMode ? 'bg-indigo-600 justify-end' : 'bg-slate-200 justify-start'
+                 }`}
+               >
+                 <div className="bg-white w-6 h-6 rounded-full shadow-md" />
+               </button>
+             </div>
+
+
+             <hr className="border-slate-100 dark:border-slate-800" />
+
+
+             {/* Settings Action Controls */}
+             <button
+               onClick={() => setScreen('home')}
+               className="w-full py-4 bg-indigo-600 hover:bg-indigo-700 text-white rounded-2xl font-bold text-sm transition-all text-center"
+             >
+               Apply and Save Preferences
+             </button>
+           </div>
+         </div>
+       )}
+
+
+     </main>
+   </div>
+ );
+}
